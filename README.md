@@ -117,6 +117,7 @@ You should see a log line similar to:
 ```
 is publishing to path 'drone'
 ```
+<img width="1859" height="1147" alt="demo1" src="https://github.com/user-attachments/assets/6b80b864-aeaa-4f0d-bdd6-63c36ae81ddb" />
 
 ## Development
 
