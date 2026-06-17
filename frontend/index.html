@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Drone Stream</title>
+  <style>
+    body { margin: 0; background: #111; color: #eee; font-family: sans-serif; }
+    video { width: 100vw; height: 100vh; object-fit: cover; background: black; }
+    #status {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.6);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="status">connecting...</div>
+  <video id="video" autoplay playsinline muted></video>
+
+<script>
+  const statusEl = document.getElementById("status");
+  const videoEl = document.getElementById("video");
+
+  const WHEP_URL = "http://localhost:8889/drone/whep";
+
+  let pc;
+
+  async function start() {
+    try {
+      console.log("WHEP request starting...");
+      
+      statusEl.textContent = "creating peer connection";
+
+      pc = new RTCPeerConnection({
+        iceServers: []
+      });
+
+      pc.addTransceiver("video", { direction: "recvonly" });
+
+      pc.ontrack = (event) => {
+        statusEl.textContent = "streaming";
+        videoEl.srcObject = event.streams[0];
+      };
+
+      pc.onconnectionstatechange = () => {
+        statusEl.textContent = pc.connectionState;
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      console.log("Sending POST WHEP request");
+
+      statusEl.textContent = "sending offer";
+
+      const res = await fetch(WHEP_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/sdp"
+        },
+        body: offer.sdp
+      });
+
+      console.log("Response status:", res.status);
+
+      if (!res.ok) {
+        throw new Error("WHEP failed: " + res.status);
+      }
+
+      const answerSdp = await res.text();
+      await pc.setRemoteDescription({
+        type: "answer",
+        sdp: answerSdp
+      });
+
+      statusEl.textContent = "connected";
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = "error: " + err.message;
+    }
+  }
+
+  start();
+</script>
+</body>
+</html>
