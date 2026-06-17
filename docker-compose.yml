@@ -5,8 +5,8 @@ services:
     container_name: mediamtx
     ports:
       - "8554:8554"
-      - "8888:8888"
-      - "8188:8188/udp"
+      - "8889:8889"
+      - "8189:8189/udp"
     volumes:
       - ./services/mediamtx/mediamtx.yml:/mediamtx.yml
     restart: unless-stopped
