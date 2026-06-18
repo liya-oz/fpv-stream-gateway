@@ -4,7 +4,7 @@ The system converts an FPV camera source into a browser-compatible WebRTC stream
 
 ## Overview
 
-Pipeline: camera/file/RTSP → FFmpeg (publisher) → MediaMTX (RTSP server & WebRTC bridge) → Browser (WHEP/WebRTC or HLS)
+Pipeline: /dev/video0 ( FHD ) → FFmpeg (publisher) → MediaMTX (RTSP server & WebRTC bridge) → Browser (WHEP/WebRTC or HLS)
 
 ## Run
 

@@ -2,18 +2,18 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Drone Stream</title>
+  <title>Camera Stream</title>
   <style>
-    body { margin: 0; background: #111; color: #eee; font-family: sans-serif; }
-    video { width: 100vw; height: 100vh; object-fit: cover; background: black; }
+    body { margin: 0; background: #111; }
+    video { width: 100vw; height: 100vh; object-fit: cover; }
     #status {
       position: fixed;
       top: 10px;
       left: 10px;
       background: rgba(0,0,0,0.6);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 14px;
+      color: white;
+      padding: 6px 10px;
+      font-family: sans-serif;
     }
   </style>
 </head>
@@ -26,66 +26,64 @@
   const statusEl = document.getElementById("status");
   const videoEl = document.getElementById("video");
 
-  const WHEP_URL = "http://localhost:8889/drone/whep";
+  // MVP CONFIG
+  const RTSP_STREAM_KEY = "drone";
+  const WHEP_BASE_URL = "http://localhost:8889";
+  const WHEP_URL = `${WHEP_BASE_URL}/${RTSP_STREAM_KEY}/whep`;
 
   let pc;
 
   async function start() {
     try {
-      console.log("WHEP request starting...");
-      
-      statusEl.textContent = "creating peer connection";
+      statusEl.textContent = "connecting";
 
-      pc = new RTCPeerConnection({
-        iceServers: []
-      });
+      pc = new RTCPeerConnection({ iceServers: [] });
 
       pc.addTransceiver("video", { direction: "recvonly" });
 
       pc.ontrack = (event) => {
-        statusEl.textContent = "streaming";
         videoEl.srcObject = event.streams[0];
+        statusEl.textContent = "streaming";
       };
 
       pc.onconnectionstatechange = () => {
         statusEl.textContent = pc.connectionState;
+
+        if (["failed", "disconnected"].includes(pc.connectionState)) {
+          setTimeout(reconnect, 2000);
+        }
       };
 
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
 
-      console.log("Sending POST WHEP request");
-
-      statusEl.textContent = "sending offer";
-
       const res = await fetch(WHEP_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/sdp"
-        },
+        headers: { "Content-Type": "application/sdp" },
         body: offer.sdp
       });
 
-      console.log("Response status:", res.status);
+      if (!res.ok) throw new Error("WHEP failed: " + res.status);
 
-      if (!res.ok) {
-        throw new Error("WHEP failed: " + res.status);
-      }
-
-      const answerSdp = await res.text();
-      await pc.setRemoteDescription({
-        type: "answer",
-        sdp: answerSdp
-      });
+      const answer = await res.text();
+      await pc.setRemoteDescription({ type: "answer", sdp: answer });
 
       statusEl.textContent = "connected";
-    } catch (err) {
-      console.error(err);
-      statusEl.textContent = "error: " + err.message;
+
+    } catch (e) {
+      console.error(e);
+      statusEl.textContent = "error";
+      setTimeout(reconnect, 3000);
     }
+  }
+
+  function reconnect() {
+    if (pc) pc.close();
+    start();
   }
 
   start();
 </script>
+
 </body>
 </html>

@@ -11,35 +11,39 @@ services:
       - ./services/mediamtx/mediamtx.yml:/mediamtx.yml
     restart: unless-stopped
 
-
   stream:
-    image: jrottenberg/ffmpeg:4.4-alpine
+    image: jrottenberg/ffmpeg:4.4-ubuntu
     container_name: ffmpeg-stream
     depends_on:
       - mediamtx
+
+    devices:
+      - /dev/video0:/dev/video0
+
+    group_add:
+      - video
+
+    env_file:
+      - .env
+
     volumes:
       - ./services/stream:/stream
-      - ./test.mp4:/video/test.mp4
-    command: >
-      -re -stream_loop -1
-      -i /video/test.mp4
-      -c:v libx264
-      -preset ultrafast
-      -tune zerolatency
-      -pix_fmt yuv420p
-      -an
-      -f rtsp
-      -rtsp_transport tcp
-      rtsp://mediamtx:8554/drone
-    restart: unless-stopped
 
+    entrypoint: ["/bin/sh", "/stream/ffmpeg-stream.sh"]
+
+    restart: unless-stopped
 
   frontend:
     image: nginx:alpine
     container_name: fpv-ui
+
     ports:
       - "3000:80"
+
     volumes:
       - ./frontend:/usr/share/nginx/html
+
     depends_on:
       - mediamtx
+
+    restart: unless-stopped
