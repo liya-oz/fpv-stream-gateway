@@ -125,3 +125,29 @@ Open `frontend/index.html` in your browser (or access `http://localhost:3000` wh
 ## License
 
 MIT
+
+
+1) ffplay -rtsp_transport tcp rtsp://192.168.42.129:8554/fpv_stream 
+
+/fpv-stream-gateway$ ffplay -rtsp_transport tcp rtsp://192.168.42.129:8554/fpv_stream
+ffplay version 4.4.2-0ubuntu0.22.04.1+esm11 Copyright (c) 2003-2021 the FFmpeg developers
+  built with gcc 11 (Ubuntu 11.4.0-1ubuntu1~22.04.2)
+  configuration: --prefix=/usr --extra-version=0ubuntu0.22.04.1+esm11 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --enable-gnutls --enable-ladspa --enable-libaom --enable-libass --enable-libbluray --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libgme --enable-libgsm --enable-libjack --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-libpulse --enable-librabbitmq --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libssh --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-libzmq --enable-libzvbi --enable-lv2 --enable-omx --enable-openal --enable-opencl --enable-opengl --enable-sdl2 --enable-pocketsphinx --enable-librsvg --enable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-libx264 --enable-shared
+  libavutil      56. 70.100 / 56. 70.100
+  libavcodec     58.134.100 / 58.134.100
+  libavformat    58. 76.100 / 58. 76.100
+  libavdevice    58. 13.100 / 58. 13.100
+  libavfilter     7.110.100 /  7.110.100
+  libswscale      5.  9.100 /  5.  9.100
+  libswresample   3.  9.100 /  3.  9.100
+  libpostproc    55.  9.100 / 55.  9.100
+Input #0, rtsp, from 'rtsp://192.168.42.129:8554/fpv_stream':=0/0   
+  Metadata:
+    title           : LIVE555 Streaming Media v2018.02.28
+    comment         : LIVE555 Streaming Media v2018.02.28
+  Duration: N/A, start: 0.433300, bitrate: N/A
+  Stream #0:0: Video: h264 (High), yuv420p(progressive), 1280x720, 30 fps, 30 tbr, 90k tbn, 60 tbc
+Switch subtitle stream from #-1 to #-1 vq=   37KB sq=    0B f=0/0   
+   5.23 M-V:  0.029 fd=   0 aq=    0KB vq=   47KB sq=    0B f=0/0   
+dionemmpap@dionemmpap-ThinkPad-T16-Gen-3:~/fpv-stream-gateway$ 
+

@@ -9,6 +9,8 @@ services:
       - "8189:8189/udp"
     volumes:
       - ./services/mediamtx/mediamtx.yml:/mediamtx.yml
+    networks:
+      - fpv-net
     restart: unless-stopped
 
   stream:
@@ -16,34 +18,28 @@ services:
     container_name: ffmpeg-stream
     depends_on:
       - mediamtx
-
-    devices:
-      - /dev/video0:/dev/video0
-
-    group_add:
-      - video
-
     env_file:
       - .env
-
     volumes:
       - ./services/stream:/stream
-
     entrypoint: ["/bin/sh", "/stream/ffmpeg-stream.sh"]
-
+    networks:
+      - fpv-net
     restart: unless-stopped
 
   frontend:
     image: nginx:alpine
     container_name: fpv-ui
-
     ports:
       - "3000:80"
-
     volumes:
       - ./frontend:/usr/share/nginx/html
-
     depends_on:
       - mediamtx
-
+    networks:
+      - fpv-net
     restart: unless-stopped
+
+networks:
+  fpv-net:
+    driver: bridge

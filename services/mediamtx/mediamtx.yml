@@ -426,9 +426,9 @@ webrtcICEServers2: []
 # Maximum time to gather STUN candidates.
 webrtcSTUNGatherTimeout: 5s
 # Time to wait for the WebRTC handshake to complete.
-webrtcHandshakeTimeout: 10s
+webrtcHandshakeTimeout: 5s
 # Maximum time to gather tracks.
-webrtcTrackGatherTimeout: 2s
+webrtcTrackGatherTimeout: 1s
 
 ###############################################
 # Global settings -> SRT server

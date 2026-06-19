@@ -1,23 +1,22 @@
 #!/bin/sh
 set -e
 
-SOURCE="${VIDEO_SOURCE:-/dev/video0}"
+SOURCE="${RTSP_INPUT}"
+URL="${RTSP_OUTPUT}"
 
-URL="${RTSP_BASE_URL}/${RTSP_STREAM_KEY}"
+echo "================================="
+echo "FPV STREAM STARTING"
+echo "INPUT : $SOURCE"
+echo "OUTPUT: $URL"
+echo "================================="
 
-echo "CAMERA: $SOURCE"
-echo "STREAM: $URL"
-
-ffmpeg \
--f v4l2 \
--framerate "${FRAME_RATE:-30}" \
--video_size "${VIDEO_SIZE:-1280x720}" \
+ffmpeg -hide_banner -loglevel info \
+-rtsp_transport tcp \
+-fflags nobuffer \
+-flags low_delay \
+-probesize 32 \
+-analyzeduration 0 \
 -i "$SOURCE" \
--c:v libx264 \
--preset ultrafast \
--tune zerolatency \
--pix_fmt yuv420p \
--an \
+-c copy \
 -f rtsp \
--rtsp_transport "${RTSP_TRANSPORT:-tcp}" \
 "$URL"
